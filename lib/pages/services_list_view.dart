@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hogar_brillante/model/servicio_model.dart';
-import 'package:hogar_brillante/model/servicio_servicio.dart';
+import 'package:hogar_brillante/models/cleaning_service.dart';
+import 'package:hogar_brillante/data/servicio_servicio.dart';
 import 'package:hogar_brillante/widgets/company_logo.dart';
+import 'package:hogar_brillante/data/select_servicios.dart';
+import 'contact_form_page.dart';
 
 class ServiciosListView extends StatefulWidget {
   const ServiciosListView({super.key});
@@ -16,20 +18,6 @@ class _ServiciosListViewState extends State<ServiciosListView> {
   bool isLoading = true;
   final Set<int> _serviciosSeleccionados = {};
 
-  // Adición de m´´etodo para marcar checkbox externamente
-  // void _toggleSeleccionServicio(int? servicioId, bool isSelected) {
-  //   if (servicioId != null) {
-  //     setState(() {
-  //       if (isSelected) {
-  //         // Si ya está seleccionado, lo removemos
-  //         _serviciosSeleccionados.remove(servicioId);
-  //       } else {
-  //         // Si no está seleccionado, lo añadimos
-  //         _serviciosSeleccionados.add(servicioId);
-  //       }
-  //     });
-  //   }
-  // }
   void _toggleSeleccionServicio(int servicioId) {
     setState(() {
       // Si el Set YA contiene el ID, lo quitamos.
@@ -72,20 +60,54 @@ class _ServiciosListViewState extends State<ServiciosListView> {
     }
   }
 
-  void _onPressed() {
-    //bool algunoSeleccionado = servicios.any((s) => s.seleccionado);
-
-    //List<int> listaDeServicios = _serviciosSeleccionados.toList();
-
+  void _onPressed() async {
     if (_serviciosSeleccionados.isNotEmpty) {
-      for (int id in _serviciosSeleccionados) {
-        debugPrint('Servicio seleccionado con ID: $id');
+      final List<SelectedServiceInfo> listaDeServiciosSeleccionados = [];
+      for (int servicioIdInt in _serviciosSeleccionados) {
+        try {
+          // firstWhere es un método que busca el primer elemento en una lista que cumpla con una condición específica.
+          final servicio = servicios.firstWhere((s) => s.id == servicioIdInt);
+          final infoParaEnviar = SelectedServiceInfo(
+            id: servicio.id.toString(),
+            title: servicio.titulo,
+          );
+          listaDeServiciosSeleccionados.add(infoParaEnviar);
+          // debugPrint(
+          //     'Servicio seleccionado: ${servicio.id} - ${servicio.titulo}');
+        } catch (e) {
+          debugPrint('No se encontró el servicio con ID: $servicioIdInt');
+        }
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Botón pulsado: hay servicios seleccionados'),
+      final result = await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ContactFormPage(
+            selectedServicesInfo: listaDeServiciosSeleccionados,
+          ),
         ),
       );
+      if (!mounted) return;
+      if (result == true) {
+        // Si la página de contacto devolvió 'true', limpiamos.
+        setState(() {
+          // 3. LIMPIAR LA VARIABLE DE ESTADO que controla los checkboxes
+          _serviciosSeleccionados.clear();
+        });
+        // Opcional: Mostrar un SnackBar de éxito
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content:
+                Text('Solicitud enviada con éxito y selección reiniciada.'),
+          ),
+        );
+      } else {
+        // Si no se devolvió 'true' (ej: el usuario pulsó atrás)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Botón pulsado: hay servicios seleccionados'),
+          ),
+        );
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Debe elegir al menos un servicio')),
@@ -191,18 +213,10 @@ class _ServiciosListViewState extends State<ServiciosListView> {
                                       value: _serviciosSeleccionados
                                           .contains(servicio.id),
                                       onChanged: (bool? value) {
-                                        // setState(() {
-                                        //   if (value == true) {
-                                        //     _serviciosSeleccionados
-                                        //         .add(servicio.id!);
-                                        //   } else {
-                                        //     _serviciosSeleccionados
-                                        //         .remove(servicio.id!);
                                         if (servicio.id != null) {
                                           _toggleSeleccionServicio(
                                               servicio.id!);
                                         }
-                                        //servicio.seleccionado = value ?? false;
                                       },
                                     ),
                                     const Text(

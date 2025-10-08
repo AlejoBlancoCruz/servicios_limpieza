@@ -1,6 +1,6 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'servicio_model.dart';
+import 'package:hogar_brillante/models/cleaning_service.dart';
 
 class ServicioService {
   static const String _urlBase =

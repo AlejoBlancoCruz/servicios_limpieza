@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:hogar_brillante/data/services_data.dart';
 import 'package:hogar_brillante/models/cleaning_service.dart';
 import 'package:hogar_brillante/widgets/company_logo.dart';
-import 'package:hogar_brillante/pages/home_page.dart';
+import 'package:hogar_brillante/data/select_servicios.dart';
 
 class ContactFormPage extends StatefulWidget {
-  final List<String> selectedServiceIds;
+  final List<SelectedServiceInfo>
+      selectedServicesInfo; // Recibe la lista de objetos desde services_list_view
 
   const ContactFormPage({
     super.key,
-    required this.selectedServiceIds,
+    required this.selectedServicesInfo,
   });
 
   @override
@@ -27,9 +27,12 @@ class _ContactFormPageState extends State<ContactFormPage> {
   @override
   void initState() {
     super.initState();
-    for (String serviceId in widget.selectedServiceIds) {
-      _serviceDetailsControllers[serviceId] = TextEditingController();
+    for (var serviceInfo in widget.selectedServicesInfo) {
+      _serviceDetailsControllers[serviceInfo.id] = TextEditingController();
     }
+    // for (String serviceId in widget.selectedServiceIds) {
+    //   _serviceDetailsControllers[serviceId] = TextEditingController();
+    // }
   }
 
   @override
@@ -50,14 +53,17 @@ class _ContactFormPageState extends State<ContactFormPage> {
       _serviceDetailsControllers.forEach((serviceId, controller) {
         serviceDetails[serviceId] = controller.text;
       });
-
+      final List<String> selectedIds = widget.selectedServicesInfo
+          .map((serviceInfo) => serviceInfo.id)
+          .toList();
+      // ignore: unused_local_variable
       // ignore: unused_local_variable
       final request = ServiceRequest(
         name: _nameController.text,
         lastName: _lastNameController.text,
         phone: _phoneController.text,
         email: _emailController.text,
-        selectedServices: widget.selectedServiceIds,
+        selectedServices: selectedIds,
         serviceDetails: serviceDetails,
         createdAt: DateTime.now(),
       );
@@ -74,11 +80,12 @@ class _ContactFormPageState extends State<ContactFormPage> {
           ),
         );
 
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (context) => const HomePage()),
-          (route) => false,
-        );
+        // Navigator.pushAndRemoveUntil(
+        //   context,
+        //   MaterialPageRoute(builder: (context) => const HomePage()),
+        //   (route) => false,
+        // );
+        Navigator.pop(context, true);
       }
     }
   }
@@ -183,34 +190,31 @@ class _ContactFormPageState extends State<ContactFormPage> {
                 ),
               ),
               const SizedBox(height: 16),
-              ...widget.selectedServiceIds.map((serviceId) {
-                final service = ServicesData.getServiceById(serviceId);
-                if (service == null) return const SizedBox.shrink();
-
+              ...widget.selectedServicesInfo.map((serviceInfo) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        service.name,
+                        serviceInfo.title,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 8),
                       TextFormField(
-                        controller: _serviceDetailsControllers[serviceId],
+                        controller: _serviceDetailsControllers[serviceInfo.id],
                         decoration: InputDecoration(
                           labelText:
-                              'Describa sus requerimientos específicos para ${service.name}',
+                              'Describa sus requerimientos específicos para ${serviceInfo.title}',
                           border: const OutlineInputBorder(),
                           alignLabelWithHint: true,
                         ),
                         maxLines: 4,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Por favor describa sus requerimientos para ${service.name}';
+                            return 'Por favor describa sus requerimientos para ${serviceInfo.title}';
                           }
                           return null;
                         },

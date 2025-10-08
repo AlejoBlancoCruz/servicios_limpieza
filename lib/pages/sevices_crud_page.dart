@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:hogar_brillante/model/servicio_model.dart';
+import 'package:hogar_brillante/models/cleaning_service.dart';
 import 'package:hogar_brillante/pages/services_form_page.dart';
 
 const String xanoBaseUrl =

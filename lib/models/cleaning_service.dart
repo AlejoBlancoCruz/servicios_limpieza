@@ -1,15 +1,39 @@
-class CleaningService {
-  final String id;
-  final String name;
-  final String description;
-  final String imageUrl;
+class Servicio {
+  final String imagen;
+  final String titulo;
+  final String descripcion;
+  //bool seleccionado;
+  final int? id;
 
-  const CleaningService({
+  Servicio({
+    required this.imagen,
+    required this.titulo,
+    required this.descripcion,
+    //this.seleccionado = false,
     required this.id,
-    required this.name,
-    required this.description,
-    required this.imageUrl,
   });
+
+  factory Servicio.fromJson(Map<String, dynamic> json) {
+    return Servicio(
+      imagen: json['imagen'] ?? 'assets/image/default.png',
+      titulo: json['titulo'] ?? 'Sin título',
+      descripcion: json['descripcion'] ?? 'Sin Descripción',
+      //seleccionado: json['seleccionado'] ?? false,
+      id: json['id'],
+    );
+  }
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = {
+      // 'id' Se genera automáticamente.
+      'imagen': imagen,
+      'titulo': titulo,
+      'descripcion': descripcion,
+    };
+    if (id != null) {
+      data['id'] = id;
+    }
+    return data;
+  }
 }
 
 class ServiceRequest {

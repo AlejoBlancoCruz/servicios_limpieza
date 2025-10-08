@@ -1,7 +1,5 @@
-// servicio_form_page.dart
-
 import 'package:flutter/material.dart';
-import 'package:hogar_brillante/model/servicio_model.dart'; // Importamos la clase Servicio
+import 'package:hogar_brillante/models/cleaning_service.dart';
 
 class ServicioFormPage extends StatefulWidget {
   final Servicio? servicio;
